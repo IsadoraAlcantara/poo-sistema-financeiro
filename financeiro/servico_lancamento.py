@@ -53,16 +53,6 @@ class ServicoLancamento:
         )
         return categoria_escolhida.gasto_max < total_gasto
 
-    # def fechar_periodo(self, conta: Conta, periodo: str) -> Fechamento:
-    #     abertos = self.listar_lancamentos_abertos()
-    #     fechamento = conta.fechar_periodo(periodo, abertos)
-
-    #     for lancamento in abertos:
-    #         lancamento.fechado = True
-    #         self._repo_lancamento.atualizar(lancamento)
-
-    #     return fechamento
-
 
 if __name__ == "__main__":
     from financeiro.categoria_despesa import CategoriaDespesa
