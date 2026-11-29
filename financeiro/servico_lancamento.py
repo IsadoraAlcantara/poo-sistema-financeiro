@@ -1,27 +1,41 @@
-from financeiro.conta import Conta
+# from financeiro.conta import Conta
 from financeiro.lancamento import Lancamento
 from financeiro.repositorio_lancamento import RepositorioLancamento
+from financeiro.repositorio_conta import RepositorioConta
 from financeiro.categoria import Categoria
 from financeiro.categoria_despesa import CategoriaDespesa
-from financeiro.fechamento import Fechamento
+
+# from financeiro.fechamento import Fechamento
 
 
 class ServicoLancamento:
-    def __init__(self, repositorio: RepositorioLancamento) -> None:
-        self._repositorio = repositorio
+    def __init__(
+        self,
+        repo_lancamento: RepositorioLancamento,
+        repo_conta: RepositorioConta,
+    ) -> None:
+        self._repo_lancamento = repo_lancamento
+        self._repo_conta = repo_conta
 
-    def registrar_lancamento(self, conta: Conta, lancamento: Lancamento) -> None:
-        self._repositorio.adicionar(lancamento)
-        conta.atualizar_saldo(lancamento)
+    def registrar_lancamento(self, id_conta: int, lancamento: Lancamento) -> None:
+        conta = self._repo_conta.obter(id_conta)
+        if not conta:
+            raise ValueError(f"Conta {id_conta} não encontrada.")
+
+        self._repo_lancamento.adicionar(lancamento)
+        conta.atualizar_saldo(lancamento.valor)
+        self._repo_conta.atualizar(conta)
 
     def listar_lancamentos_abertos(self) -> list[Lancamento]:
-        return [i for i in self._repositorio.listar() if not i.fechado]
+        return [i for i in self._repo_lancamento.listar() if not i.fechado]
 
     def listar_lancamento_por_categoria(
         self, categoria_escolhida: Categoria
     ) -> list[Lancamento]:
         lancamentos_filtados = [
-            i for i in self.listar_lancamentos_abertos() if i.categoria == categoria_escolhida
+            i
+            for i in self.listar_lancamentos_abertos()
+            if i.categoria == categoria_escolhida
         ]
         return lancamentos_filtados
 
@@ -39,15 +53,15 @@ class ServicoLancamento:
         )
         return categoria_escolhida.gasto_max < total_gasto
 
-    def fechar_periodo(self, conta: Conta, periodo: str) -> Fechamento:
-        abertos = self.listar_lancamentos_abertos()
-        fechamento = conta.fechar_periodo(periodo, abertos)
+    # def fechar_periodo(self, conta: Conta, periodo: str) -> Fechamento:
+    #     abertos = self.listar_lancamentos_abertos()
+    #     fechamento = conta.fechar_periodo(periodo, abertos)
 
-        for lancamento in abertos:
-            lancamento.fechado = True
-            self._repositorio.atualizar(lancamento)
+    #     for lancamento in abertos:
+    #         lancamento.fechado = True
+    #         self._repo_lancamento.atualizar(lancamento)
 
-        return fechamento
+    #     return fechamento
 
 
 if __name__ == "__main__":
@@ -56,23 +70,34 @@ if __name__ == "__main__":
     from financeiro.despesa import Despesa
     from financeiro.receita import Receita
     from financeiro.repositorio_lancamento_memoria import RepositorioLancamentoMemoria
+    from financeiro.repositorio_conta_memoria import RepositorioContaMemoria
+    from financeiro.servico_conta import ServicoConta
+    from financeiro.conta import Conta
 
     cat_alimentacao = CategoriaDespesa(nome="ALIMENTACAO", gasto_max=500)
     cat_salario = CategoriaReceita(nome="SALARIO")
 
-    despesa1 = Despesa(cat_alimentacao, 300, "2026-08-20")
-    despesa2 = Despesa(cat_alimentacao, 400, "2026-08-20")
-    receita1 = Receita(cat_salario, 1200, "2026-08-21")
+    despesa1 = Despesa(categoria=cat_alimentacao, valor=300, data="2026-08-20")
+    despesa2 = Despesa(categoria=cat_alimentacao, valor=400, data="2026-08-20")
+    receita1 = Receita(categoria=cat_salario, valor=1200, data="2026-08-21")
 
-    repositorio = RepositorioLancamentoMemoria()
-    servico_lancamento = ServicoLancamento(repositorio=repositorio)
+    repo_lancamento = RepositorioLancamentoMemoria()
+    repo_conta = RepositorioContaMemoria()
+    servico_lancamento = ServicoLancamento(
+        repo_lancamento=repo_lancamento, repo_conta=repo_conta
+    )
+    servico_conta = ServicoConta(repo_conta=repo_conta, repo_lancamento=repo_lancamento)
     conta = Conta()
+    conta.atribuir_id(1)
+    repo_conta.adicionar(conta)
 
-    servico_lancamento.registrar_lancamento(conta=conta, lancamento=despesa1)
-    servico_lancamento.registrar_lancamento(conta=conta, lancamento=despesa2)
-    servico_lancamento.registrar_lancamento(conta=conta, lancamento=receita1)
+    servico_lancamento.registrar_lancamento(id_conta=1, lancamento=despesa1)
+    servico_lancamento.registrar_lancamento(id_conta=1, lancamento=despesa2)
+    servico_lancamento.registrar_lancamento(id_conta=1, lancamento=receita1)
 
-    listaLancamentos = servico_lancamento.listar_lancamento_por_categoria(cat_alimentacao)
+    listaLancamentos = servico_lancamento.listar_lancamento_por_categoria(
+        cat_alimentacao
+    )
 
     for l in listaLancamentos:
         print(f"Categoria: {l.categoria.nome}, Valor: {l.valor}, Data: {l.data}")
@@ -81,9 +106,13 @@ if __name__ == "__main__":
     print(
         f"Valor total por categoria: {servico_lancamento.calcular_total_lancamentos_por_categoria(cat_alimentacao)}"
     )
-    print(f"Excedeu o gasto máximo? {servico_lancamento.excedeu_gasto_max(cat_alimentacao)}")
+    print(
+        f"Excedeu o gasto máximo? {servico_lancamento.excedeu_gasto_max(cat_alimentacao)}"
+    )
 
-    fechamento_agosto = conta.fechar_periodo("2026-08-01", servico_lancamento.listar_lancamentos_abertos())
+    fechamento_agosto = servico_conta.fechar_periodo(
+        id_conta=conta.id, periodo="2026-08-01"
+    )
 
     print(f"Receitas: R$ {fechamento_agosto.total_receitas}")
     print(f"Despesas: R$ {fechamento_agosto.total_despesas}")

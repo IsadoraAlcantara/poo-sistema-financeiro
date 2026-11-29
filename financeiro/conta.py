@@ -5,12 +5,20 @@ from financeiro.lancamento import Lancamento
 
 class Conta:
     def __init__(self) -> None:
-        # self.lancamentos: list[Lancamento] = []
+        self._id: int | None = None
         self._saldo = 0
 
-    def atualizar_saldo(self, novo_lancamento: Lancamento) -> None:
-        # self.lancamentos.append(novo_lancamento)
-        self._saldo += novo_lancamento.valor
+    @property
+    def id(self) -> int | None:
+        return self._id
+
+    def atribuir_id(self, id: int) -> None:
+        if self._id is not None:
+            raise ValueError("A conta já possui identidade")
+        self._id = id
+
+    def atualizar_saldo(self, valor_lacanmento: int) -> None:
+        self._saldo += valor_lacanmento
 
     @property
     def saldo(self):
@@ -35,8 +43,8 @@ if __name__ == "__main__":
     receita1 = Receita(cat_salario, 1200, "2026-08-21")
     conta = Conta()
 
-    conta.atualizar_saldo(despesa1)
-    conta.atualizar_saldo(receita1)
+    conta.atualizar_saldo(despesa1.valor)
+    conta.atualizar_saldo(receita1.valor)
 
     print(f"Saldo: {conta.saldo}")
 
