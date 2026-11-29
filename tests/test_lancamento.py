@@ -8,6 +8,11 @@ class TestLancamento:
         self.cat_alimentacao = CategoriaDespesa(nome="ALIMENTACAO", gasto_max=500)
         self.cat_transporte = CategoriaDespesa(nome="TRANSPORTE", gasto_max=500)
 
+    def test_atribui_id(self):
+        d1 = Despesa(self.cat_alimentacao, 300, "2026-08-20")
+        d1.atribuir_id(1)
+        assert d1.id == 1
+
 
     def test_cria_lancamento(self) -> None:
         d1 = Despesa(self.cat_alimentacao, 300, "2026-08-20")
