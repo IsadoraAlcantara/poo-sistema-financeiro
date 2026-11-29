@@ -7,6 +7,17 @@ class Lancamento:
         self.categoria = categoria
         self.valor = valor
         self.data = data
+        self._id: int | None = None
+        self.fechado = False
+
+    @property
+    def id(self) -> int | None:
+        return self._id
+
+    def atribuir_id(self, id: int) -> None:
+        if self._id is not None:
+            raise ValueError("O lançamento já possui identidade")
+        self._id = id
 
     def alterar_valor(self, novo_valor) -> None:
         if novo_valor <= 0:

@@ -12,18 +12,20 @@ class TestConciliacaoBancaria:
 
     def test_conciliacao_correta(self):
         aplicacao = Conta()
-        aplicacao.adicionar_lancamento(Despesa(self.cat_alimentacao, 120, "2026-08-10"))
-        aplicacao.adicionar_lancamento(Despesa(self.cat_alimentacao, 80, "2026-08-15"))
+        d1 = Despesa(self.cat_alimentacao, 120, "2026-08-10")
+        d2 = Despesa(self.cat_alimentacao, 80, "2026-08-15")
+        aplicacao.atualizar_saldo(d1)
+        aplicacao.atualizar_saldo(d2)
+        lancamento_origem = [d1, d2]
 
         extrato_banco = Conta()
-        extrato_banco.adicionar_lancamento(
-            Despesa(self.cat_alimentacao, 100, "2026-08-10")
-        )
-        extrato_banco.adicionar_lancamento(
-            Despesa(self.cat_transporte, 100, "2026-08-15")
-        )
+        d1 = Despesa(self.cat_alimentacao, 100, "2026-08-10")
+        d2 = Despesa(self.cat_transporte, 100, "2026-08-15")
+        extrato_banco.atualizar_saldo(d1)
+        extrato_banco.atualizar_saldo(d2)
+        lancamento_destino = [d1, d2]
 
-        conciliador = Conciliacao(aplicacao.lancamentos, extrato_banco.lancamentos)
+        conciliador = Conciliacao(lancamento_origem, lancamento_destino)
 
         assert conciliador.total_origem() == -200
         assert conciliador.total_destino() == -200
@@ -32,15 +34,21 @@ class TestConciliacaoBancaria:
 
     def test_conciliacao_falha(self):
         aplicacao = Conta()
-        aplicacao.adicionar_lancamento(Despesa(self.cat_alimentacao, 100, "2026-08-10"))
+        d1 = Despesa(self.cat_alimentacao, 100, "2026-08-10")
+        aplicacao.atualizar_saldo(d1)
+        lancamento_origem = [d1]
 
         extrato_banco = Conta()
-        extrato_banco.adicionar_lancamento(Despesa(self.cat_alimentacao, 140, "2026-08-10"))
+        d2 = Despesa(self.cat_alimentacao, 140, "2026-08-10")
+        extrato_banco.atualizar_saldo(d2)
+        lancamento_destino = [d2]
 
-        conciliador = Conciliacao(aplicacao.lancamentos, extrato_banco.lancamentos)
+        conciliador = Conciliacao(lancamento_origem, lancamento_destino)
 
         try:
             conciliador.validar()
-            assert False, "Deveria ter lançado ConciliacaoErro por divergência de valores"
+            assert (
+                False
+            ), "Deveria ter lançado ConciliacaoErro por divergência de valores"
         except ValueError:
             pass

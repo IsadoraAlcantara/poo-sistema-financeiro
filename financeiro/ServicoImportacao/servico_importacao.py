@@ -1,4 +1,5 @@
-from financeiro.conta import Conta
+# from financeiro.conta import Conta
+from financeiro.servico_lancamento import ServicoLancamento
 
 from financeiro.ServicoImportacao.criador_importador import (
     CriadorImportador,
@@ -21,7 +22,11 @@ class ServicoImportacao:
         self._criador_importador = criador_importador
 
     def importar_para_conta(
-        self, conta: Conta, caminho_arquivo: str, banco: OpcoesBanco
+        self,
+        conta: Conta,
+        caminho_arquivo: str,
+        banco: OpcoesBanco,
+        servico_lancamento: ServicoLancamento,
     ) -> Extrato:
         importador = self._criador_importador.criar(banco=banco)
         extrato = importador.importar(caminho_arquivo=caminho_arquivo)
@@ -43,7 +48,9 @@ class ServicoImportacao:
                         valor=abs(transacao.valor),
                         data=transacao.data,
                     )
-                conta.adicionar_lancamento(lancamento)
+                servico_lancamento.registrar_lancamento(
+                    conta=conta, lancamento=lancamento
+                )
 
         return extrato
 
@@ -55,21 +62,27 @@ class ServicoImportacao:
 
 if __name__ == "__main__":
     from financeiro.ServicoImportacao.leitor import Leitor
+    from financeiro.conta import Conta
+    from financeiro.repositorio_lancamento_memoria import RepositorioLancamentoMemoria
 
     leitor = Leitor()
     criador_importador = CriadorImportador(leitor=leitor)
     servico_importacao = ServicoImportacao(criador_importador=criador_importador)
     conta = Conta()
+    repositorio = RepositorioLancamentoMemoria()
+    servico_lancamento = ServicoLancamento(repositorio=repositorio)
 
     print("\n" + "=" * 50)
     print("ESTADO INICIAL DA CONTA")
     print("=" * 50)
-    print(f"Total de lançamentos processados : {len(conta.lancamentos)}")
+    print(
+        f"Total de lançamentos processados : {len(servico_lancamento.listar_lancamentos_abertos())}"
+    )
     print(f"Saldo consolidado da conta       : R$ {conta.saldo:.2f}")
     print("=" * 50 + "\n")
 
     extrato = servico_importacao.importar_para_conta(
-        conta=conta,
+        servico_lancamento=servico_lancamento,
         caminho_arquivo="extrato_outubro.csv",
         banco=OpcoesBanco.INTER,
     )
@@ -86,9 +99,11 @@ if __name__ == "__main__":
     print("\n" + "=" * 50)
     print("ESTADO FINAL DA CONTA")
     print("=" * 50)
-    print(f"Total de lançamentos processados : {len(conta.lancamentos)}")
+    print(
+        f"Total de lançamentos processados : {len(servico_lancamento.listar_lancamentos_abertos())}"
+    )
     print(f"Saldo consolidado da conta       : R$ {conta.saldo:.2f}")
-    for lancamento in conta.lancamentos:
+    for lancamento in len(servico_lancamento.listar_lancamentos_abertos()):
         print(
             f"Categoria: {lancamento.categoria.nome:<20} | Data: {lancamento.data} | Valor: R$ {lancamento.valor:.2f}"
         )

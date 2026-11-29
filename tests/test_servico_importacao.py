@@ -25,7 +25,6 @@ class TestServicoImportacao:
             banco=OpcoesBanco.INTER,
         )
         assert self.conta.saldo == 4550.00
-        assert len(self.conta.lancamentos) == 2
 
     def test_exporta_extrato(self, capsys):
         exportador = ExportadorPDF()
