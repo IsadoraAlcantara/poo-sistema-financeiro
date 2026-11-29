@@ -23,7 +23,7 @@ class ServicoImportacao:
 
     def importar_para_conta(
         self,
-        conta: Conta,
+        id_conta: int,
         caminho_arquivo: str,
         banco: OpcoesBanco,
         servico_lancamento: ServicoLancamento,
@@ -49,7 +49,7 @@ class ServicoImportacao:
                         data=transacao.data,
                     )
                 servico_lancamento.registrar_lancamento(
-                    conta=conta, lancamento=lancamento
+                    id_conta=id_conta, lancamento=lancamento
                 )
 
         return extrato
@@ -64,13 +64,21 @@ if __name__ == "__main__":
     from financeiro.ServicoImportacao.leitor import Leitor
     from financeiro.conta import Conta
     from financeiro.repositorio_lancamento_memoria import RepositorioLancamentoMemoria
+    from financeiro.repositorio_conta_memoria import RepositorioContaMemoria
 
     leitor = Leitor()
     criador_importador = CriadorImportador(leitor=leitor)
+
+    repo_lancamento = RepositorioLancamentoMemoria()
+    repo_conta = RepositorioContaMemoria()
+
     servico_importacao = ServicoImportacao(criador_importador=criador_importador)
+    servico_lancamento = ServicoLancamento(repo_lancamento=repo_lancamento, repo_conta=repo_conta)
+
     conta = Conta()
-    repositorio = RepositorioLancamentoMemoria()
-    servico_lancamento = ServicoLancamento(repositorio=repositorio)
+    conta.atribuir_id(1)
+    repo_conta.adicionar(conta)
+    
 
     print("\n" + "=" * 50)
     print("ESTADO INICIAL DA CONTA")
@@ -82,6 +90,7 @@ if __name__ == "__main__":
     print("=" * 50 + "\n")
 
     extrato = servico_importacao.importar_para_conta(
+        id_conta=1,
         servico_lancamento=servico_lancamento,
         caminho_arquivo="extrato_outubro.csv",
         banco=OpcoesBanco.INTER,
@@ -103,7 +112,7 @@ if __name__ == "__main__":
         f"Total de lançamentos processados : {len(servico_lancamento.listar_lancamentos_abertos())}"
     )
     print(f"Saldo consolidado da conta       : R$ {conta.saldo:.2f}")
-    for lancamento in len(servico_lancamento.listar_lancamentos_abertos()):
+    for lancamento in servico_lancamento.listar_lancamentos_abertos():
         print(
             f"Categoria: {lancamento.categoria.nome:<20} | Data: {lancamento.data} | Valor: R$ {lancamento.valor:.2f}"
         )
