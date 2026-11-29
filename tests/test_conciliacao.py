@@ -14,15 +14,15 @@ class TestConciliacaoBancaria:
         aplicacao = Conta()
         d1 = Despesa(self.cat_alimentacao, 120, "2026-08-10")
         d2 = Despesa(self.cat_alimentacao, 80, "2026-08-15")
-        aplicacao.atualizar_saldo(d1)
-        aplicacao.atualizar_saldo(d2)
+        aplicacao.atualizar_saldo(d1.valor)
+        aplicacao.atualizar_saldo(d2.valor)
         lancamento_origem = [d1, d2]
 
         extrato_banco = Conta()
         d1 = Despesa(self.cat_alimentacao, 100, "2026-08-10")
         d2 = Despesa(self.cat_transporte, 100, "2026-08-15")
-        extrato_banco.atualizar_saldo(d1)
-        extrato_banco.atualizar_saldo(d2)
+        extrato_banco.atualizar_saldo(d1.valor)
+        extrato_banco.atualizar_saldo(d2.valor)
         lancamento_destino = [d1, d2]
 
         conciliador = Conciliacao(lancamento_origem, lancamento_destino)
@@ -35,12 +35,12 @@ class TestConciliacaoBancaria:
     def test_conciliacao_falha(self):
         aplicacao = Conta()
         d1 = Despesa(self.cat_alimentacao, 100, "2026-08-10")
-        aplicacao.atualizar_saldo(d1)
+        aplicacao.atualizar_saldo(d1.valor)
         lancamento_origem = [d1]
 
         extrato_banco = Conta()
         d2 = Despesa(self.cat_alimentacao, 140, "2026-08-10")
-        extrato_banco.atualizar_saldo(d2)
+        extrato_banco.atualizar_saldo(d2.valor)
         lancamento_destino = [d2]
 
         conciliador = Conciliacao(lancamento_origem, lancamento_destino)
