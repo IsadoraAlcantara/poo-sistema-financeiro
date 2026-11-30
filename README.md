@@ -117,3 +117,16 @@ O teste automatizado de arquitetura (`test_arquitetura.py`, via `ast`) identific
    * *Solução:* Extraímos o contrato abstrato `CriadorImportador(ABC)` e `OpcoesBanco` para `financeiro/dominio/criador_importador.py` e mantivemos a fábrica concreta `CriadorImportadorBancos` em `financeiro/infraestrutura/criador_importador.py`, passando a instância concreta apenas na raiz de composição (`composicao.py`).
 
 ---
+### 14. Se amanhã você quisesse trocar o SQLite por um ORM, quais arquivos mudariam? Quais não?
+
+Graças à inversão de dependência e à raiz de composição, a troca ficaria isolada na borda externa do sistema:
+
+* **Quais arquivos mudariam (apenas Infraestrutura e Composição):**
+  * **Novos arquivos em `financeiro/infraestrutura/`:** Criação dos modelos/mapeamentos do ORM e das novas implementações concretas `RepositorioContaORM` e `RepositorioLancamentoORM` (implementando os contratos `RepositorioConta` e `RepositorioLancamento`), além da configuração de sessão/engine substituindo `esquema_sqlite.py`.
+  * **`financeiro/composicao.py`:** Atualização da função `montar_aplicacao()` para aceitar a opção `armazenamento == "orm"` e instanciar os novos repositórios ORM.
+  * **`tests/test_composicao.py` (e testes de repositório):** Inclusão do novo parâmetro `"orm"` na fixture parametrizada.
+
+* **Quais arquivos permaneceriam iguais:**
+  * **Toda a camada `financeiro/dominio/`:** Entidades (`Conta`, `Lancamento`, `Receita`, `Despesa`, `Fechamento`, `Categoria`), regras de negócio, exceções (`ContaNaoEncontradaError`) e contratos (`RepositorioConta`, `RepositorioLancamento`).
+  * **Toda a camada `financeiro/aplicacao/`:** Todos os casos de uso (`RegistrarLancamento`, `ConsultarLancamentos`, `VerificarLimiteCategoria`, `GerenciarConta`, `FecharPeriodo`, `ImportarExtrato`, `ExportarExtratoCasoDeUso`).
+  * **Todos os testes unitários de `tests/dominio/` e `tests/aplicacao/`.**
