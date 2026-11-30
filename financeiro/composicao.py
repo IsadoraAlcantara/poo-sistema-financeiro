@@ -21,6 +21,7 @@ from financeiro.infraestrutura.repositorio_lancamento_memoria import (
 from financeiro.infraestrutura.repositorio_lancamento_sqlite import (
     RepositorioLancamentoSQLite,
 )
+from financeiro.aplicacao.alerta_meta_estourada import AlertaMetaEstourada
 
 
 @dataclass
@@ -52,10 +53,13 @@ def montar_aplicacao(
 
     criador_importador = CriadorImportadorBancos(leitor=LeitorArquivo())
     exportador_selecionado = exportador or ExportadorPDF()
+    verificar_limite = VerificarLimiteCategoria(repositorio_lancamento)
+    alerta_meta = AlertaMetaEstourada(verificar_limite)
     registrar_lancamento = RegistrarLancamento(
         repo_lancamento=repositorio_lancamento,
         repo_conta=repositorio_conta,
     )
+    registrar_lancamento.adicionar_observador(alerta_meta)
 
     return Aplicacao(
         gerenciar_conta=GerenciarConta(repositorio_conta),
