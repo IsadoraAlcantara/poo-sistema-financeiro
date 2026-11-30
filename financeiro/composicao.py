@@ -21,7 +21,10 @@ from financeiro.infraestrutura.repositorio_lancamento_memoria import (
 from financeiro.infraestrutura.repositorio_lancamento_sqlite import (
     RepositorioLancamentoSQLite,
 )
-from financeiro.aplicacao.alerta_meta_estourada import AlertaMetaEstourada
+from financeiro.infraestrutura.barramento_em_memoria import BarramentoEmMemoria
+from financeiro.dominio.eventos import LancamentoRegistrado
+from financeiro.aplicacao.manipuladores.alertar_meta_estourada import AlertarMetaEstourada
+from financeiro.aplicacao.manipuladores.registrar_auditoria import RegistrarAuditoria
 
 
 @dataclass
@@ -53,19 +56,27 @@ def montar_aplicacao(
 
     criador_importador = CriadorImportadorBancos(leitor=LeitorArquivo())
     exportador_selecionado = exportador or ExportadorPDF()
+
+    barramento = BarramentoEmMemoria()
     verificar_limite = VerificarLimiteCategoria(repositorio_lancamento)
-    alerta_meta = AlertaMetaEstourada(verificar_limite)
+
+    alerta_meta = AlertarMetaEstourada(verificar_limite, barramento=barramento)
+    auditoria = RegistrarAuditoria()
+
+    barramento.inscrever(LancamentoRegistrado, alerta_meta)
+    barramento.inscrever(LancamentoRegistrado, auditoria)
+
     registrar_lancamento = RegistrarLancamento(
         repo_lancamento=repositorio_lancamento,
         repo_conta=repositorio_conta,
+        barramento=barramento,
     )
-    registrar_lancamento.adicionar_observador(alerta_meta)
 
     return Aplicacao(
         gerenciar_conta=GerenciarConta(repositorio_conta),
         registrar_lancamento=registrar_lancamento,
         consultar_lancamentos=ConsultarLancamentos(repositorio_lancamento),
-        verificar_limite_categoria=VerificarLimiteCategoria(repositorio_lancamento),
+        verificar_limite_categoria=verificar_limite,
         fechar_periodo=FecharPeriodo(repositorio_conta, repositorio_lancamento),
         importar_extrato=ImportarExtrato(criador_importador, registrar_lancamento),
         exportar_extrato=ExportarExtratoCasoDeUso(exportador_selecionado),

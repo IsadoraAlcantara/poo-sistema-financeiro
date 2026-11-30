@@ -11,6 +11,7 @@ from financeiro.infraestrutura.repositorio_conta_memoria import RepositorioConta
 from financeiro.infraestrutura.repositorio_lancamento_memoria import (
     RepositorioLancamentoMemoria,
 )
+from financeiro.infraestrutura.barramento_em_memoria import BarramentoEmMemoria
 
 
 class TestFecharPeriodo:
@@ -23,9 +24,11 @@ class TestFecharPeriodo:
             repo_conta=self.repo_conta,
             repo_lancamento=self.repo_lancamento,
         )
+        self.barramento = BarramentoEmMemoria()
         self.registrar_lancamento = RegistrarLancamento(
             repo_lancamento=self.repo_lancamento,
             repo_conta=self.repo_conta,
+            barramento=self.barramento
         )
 
         self.cat_alimentacao = CategoriaDespesa(nome="ALIMENTACAO", gasto_max=1000)

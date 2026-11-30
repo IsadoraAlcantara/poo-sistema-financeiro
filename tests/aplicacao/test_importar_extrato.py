@@ -8,6 +8,7 @@ from financeiro.infraestrutura.repositorio_conta_memoria import RepositorioConta
 from financeiro.infraestrutura.repositorio_lancamento_memoria import (
     RepositorioLancamentoMemoria,
 )
+from financeiro.infraestrutura.barramento_em_memoria import BarramentoEmMemoria
 
 
 class TestImportarExtrato:
@@ -16,9 +17,11 @@ class TestImportarExtrato:
         repo_lancamento = RepositorioLancamentoMemoria()
         repo_conta = RepositorioContaMemoria()
 
-        registrar_lancamento = RegistrarLancamento(
+        barramento = BarramentoEmMemoria()
+        self.registrar_lancamento = RegistrarLancamento(
             repo_lancamento=repo_lancamento,
             repo_conta=repo_conta,
+            barramento=barramento,
         )
 
         self.conta = Conta()
@@ -29,7 +32,7 @@ class TestImportarExtrato:
 
         self.caso_de_uso = ImportarExtrato(
             criador_importador=criador_importador,
-            registrar_lancamento=registrar_lancamento,
+            registrar_lancamento=self.registrar_lancamento,
         )
 
     def test_importa_novos_lancamentos_e_atualiza_saldo(self) -> None:
