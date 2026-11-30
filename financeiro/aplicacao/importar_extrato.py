@@ -4,10 +4,7 @@ from financeiro.dominio.categoria_receita import CategoriaReceita
 from financeiro.dominio.despesa import Despesa
 from financeiro.dominio.extrato import Extrato
 from financeiro.dominio.receita import Receita
-from financeiro.infraestrutura.criador_importador import (
-    CriadorImportador,
-    OpcoesBanco,
-)
+from financeiro.dominio.criador_importador import CriadorImportador, OpcoesBanco
 
 
 class ImportarExtrato:

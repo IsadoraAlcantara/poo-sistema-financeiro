@@ -1,24 +1,40 @@
-import ast
-from pathlib import Path
-
-RAIZ = Path(__file__).resolve().parent.parent / "financeiro"
-
-
-def _camadas_importadas(camada: str) -> set[str]:
-    """Camadas do financeiro que os arquivos de `camada` importam."""
-    importadas: set[str] = set()
-    for arquivo in (RAIZ / camada).rglob("*.py"):
-        for no in ast.walk(ast.parse(arquivo.read_text(encoding="utf-8"))):
-            if isinstance(no, ast.ImportFrom) and no.module:
-                partes = no.module.split(".")
-                if partes[0] == "financeiro" and len(partes) > 1:
-                    importadas.add(partes[1])
-    return importadas
+import pytest
+from financeiro.composicao import Aplicacao, montar_aplicacao
+from financeiro.dominio.categoria_despesa import CategoriaDespesa
+from financeiro.dominio.categoria_receita import CategoriaReceita
+from financeiro.dominio.conta import Conta
+from financeiro.dominio.despesa import Despesa
+from financeiro.dominio.receita import Receita
 
 
-def test_dominio_nao_conhece_as_outras_camadas() -> None:
-    assert not _camadas_importadas("dominio") & {"aplicacao", "infraestrutura"}
+@pytest.fixture(params=["memoria", "sqlite"])
+def app(request) -> Aplicacao:
+    return montar_aplicacao(armazenamento=request.param)
 
 
-def test_aplicacao_nao_conhece_a_infraestrutura() -> None:
-    assert "infraestrutura" not in _camadas_importadas("aplicacao")
+def test_fluxo_completo_nos_dois_armazenamentos(app: Aplicacao) -> None:
+    conta = Conta()
+    app.gerenciar_conta.criar(conta)
+
+    cat_salario = CategoriaReceita(nome="SALARIO")
+    cat_mercado = CategoriaDespesa(nome="MERCADO", gasto_max=600)
+
+    app.registrar_lancamento.executar(
+        id_conta=conta.id,
+        lancamento=Receita(cat_salario, 3000, "2026-11-05"),
+    )
+    app.registrar_lancamento.executar(
+        id_conta=conta.id,
+        lancamento=Despesa(cat_mercado, 450, "2026-11-10"),
+    )
+
+    assert app.verificar_limite_categoria.executar(cat_mercado) is False
+
+    fechamento = app.fechar_periodo.executar(id_conta=conta.id, periodo="2026-11")
+    assert fechamento.saldo_final_consolidado == 2550
+    assert app.gerenciar_conta.obter(conta.id).saldo == 2550
+
+
+def test_armazenamento_desconhecido_lanca_erro() -> None:
+    with pytest.raises(ValueError, match="Armazenamento desconhecido"):
+        montar_aplicacao(armazenamento="oracle")

@@ -1,6 +1,6 @@
 import pytest
-from financeiro.infraestrutura.leitor import Leitor
-from financeiro.dominio.importador_banco import (
+from financeiro.infraestrutura.leitor_arquivo import LeitorArquivo
+from financeiro.infraestrutura.importadores import (
     ImportadorBancoInter,
     OpcoesFormatoExtrato,
 )
@@ -10,7 +10,7 @@ from financeiro.dominio.formato_extrato import ExtratoBrutoDTO
 class TestLeitor:
 
     def setup_method(self):
-        leitor = Leitor()
+        leitor = LeitorArquivo()
         self.importador = ImportadorBancoInter(leitor)
 
     def test_le_extrato_ofx(self):

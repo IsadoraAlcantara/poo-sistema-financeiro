@@ -9,11 +9,15 @@ from financeiro.aplicacao.importar_extrato import ImportarExtrato
 from financeiro.aplicacao.registrar_lancamento import RegistrarLancamento
 from financeiro.aplicacao.verificar_limite_categoria import VerificarLimiteCategoria
 from financeiro.dominio.exportador_extrato import ExportadorExtrato
-from financeiro.infraestrutura.criador_importador import CriadorImportador
+from financeiro.infraestrutura.criador_importador import CriadorImportadorBancos
 from financeiro.infraestrutura.esquema_sqlite import criar_esquema
 from financeiro.infraestrutura.exportadores import ExportadorPDF
-from financeiro.infraestrutura.leitor import Leitor
+from financeiro.infraestrutura.leitor_arquivo import LeitorArquivo
+from financeiro.infraestrutura.repositorio_conta_memoria import RepositorioContaMemoria
 from financeiro.infraestrutura.repositorio_conta_sqlite import RepositorioContaSQLite
+from financeiro.infraestrutura.repositorio_lancamento_memoria import (
+    RepositorioLancamentoMemoria,
+)
 from financeiro.infraestrutura.repositorio_lancamento_sqlite import (
     RepositorioLancamentoSQLite,
 )
@@ -31,20 +35,23 @@ class Aplicacao:
 
 
 def montar_aplicacao(
+    armazenamento: str = "sqlite",
     caminho_banco: str = ":memory:",
     exportador: ExportadorExtrato | None = None,
 ) -> Aplicacao:
-    """Raiz de composição: o único lugar que conhece as três camadas."""
-    conexao = sqlite3.connect(caminho_banco)
-    criar_esquema(conexao)
+    if armazenamento == "memoria":
+        repositorio_conta = RepositorioContaMemoria()
+        repositorio_lancamento = RepositorioLancamentoMemoria()
+    elif armazenamento == "sqlite":
+        conexao = sqlite3.connect(caminho_banco)
+        criar_esquema(conexao)
+        repositorio_conta = RepositorioContaSQLite(conexao)
+        repositorio_lancamento = RepositorioLancamentoSQLite(conexao)
+    else:
+        raise ValueError(f"Armazenamento desconhecido: {armazenamento}")
 
-    # Infraestrutura
-    repositorio_conta = RepositorioContaSQLite(conexao)
-    repositorio_lancamento = RepositorioLancamentoSQLite(conexao)
-    criador_importador = CriadorImportador(leitor=Leitor())
+    criador_importador = CriadorImportadorBancos(leitor=LeitorArquivo())
     exportador_selecionado = exportador or ExportadorPDF()
-
-    # Aplicação (casos de uso)
     registrar_lancamento = RegistrarLancamento(
         repo_lancamento=repositorio_lancamento,
         repo_conta=repositorio_conta,
@@ -59,21 +66,3 @@ def montar_aplicacao(
         importar_extrato=ImportarExtrato(criador_importador, registrar_lancamento),
         exportar_extrato=ExportarExtratoCasoDeUso(exportador_selecionado),
     )
-
-
-if __name__ == "__main__":
-    from financeiro.composicao import montar_aplicacao
-    from financeiro.dominio.categoria_despesa import CategoriaDespesa
-    from financeiro.dominio.conta import Conta
-    from financeiro.dominio.despesa import Despesa
-
-    app = montar_aplicacao("financeiro.db")  # ou montar_aplicacao() para ":memory:"
-
-    conta = Conta()
-    app.gerenciar_conta.criar(conta)
-
-    cat_mercado = CategoriaDespesa(nome="MERCADO", gasto_max=800)
-    despesa = Despesa(categoria=cat_mercado, valor=250, data="2026-11-30")
-
-    app.registrar_lancamento.executar(id_conta=conta.id, lancamento=despesa)
-    print(app.gerenciar_conta.obter(conta.id).saldo)  # -250

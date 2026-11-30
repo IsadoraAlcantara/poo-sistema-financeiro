@@ -1,14 +1,14 @@
 import pytest
-from financeiro.infraestrutura.criador_importador import CriadorImportador, OpcoesBanco
-from financeiro.dominio.importador_banco import ImportadorBancoInter, ImportadorBancoItau
-from financeiro.infraestrutura.leitor import Leitor
+from financeiro.infraestrutura.criador_importador import CriadorImportadorBancos, OpcoesBanco
+from financeiro.infraestrutura.importadores import ImportadorBancoInter
+from financeiro.infraestrutura.leitor_arquivo import LeitorArquivo
 
 
 class TestCriadorImportador:
 
     def setup_method(self) -> None:
-        leitor = Leitor()
-        self.criador_importador = CriadorImportador(leitor=leitor)
+        leitor = LeitorArquivo()
+        self.criador_importador = CriadorImportadorBancos(leitor=leitor)
 
     def test_cria_importacao_banco_inter(self) -> None:
         importador = self.criador_importador.criar(banco=OpcoesBanco.INTER)

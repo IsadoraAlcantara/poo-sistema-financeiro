@@ -1,5 +1,6 @@
 import pytest
-from financeiro.dominio.formato_extrato import FormatoCSV, FormatoExtrato
+from financeiro.dominio.formato_extrato import FormatoExtrato
+from financeiro.infraestrutura.formatos_extrato import FormatoCSV
 
 
 class TestFormatoExtrato:

@@ -3,7 +3,7 @@ from abc import ABC, abstractmethod
 from financeiro.dominio.extrato import Extrato
 from financeiro.dominio.formato_extrato import ExtratoBrutoDTO
 from financeiro.dominio.fechamento import Fechamento
-from financeiro.infraestrutura.leitor import Leitor, OpcoesFormatoExtrato
+from financeiro.dominio.leitor import Leitor, OpcoesFormatoExtrato
 
 class ImportadorBanco(ABC):
 
@@ -24,26 +24,4 @@ class ImportadorBanco(ABC):
             data_inicio=dto.data_inicio,
             data_fim=dto.data_fim,
             fechamentos_totais=[fechamento_inicial],
-        )
-
-
-class ImportadorBancoInter(ImportadorBanco):
-
-    def importar_dto(self, caminho_arquivo: str) -> ExtratoBrutoDTO:
-        return self.leitor.ler(
-            caminho_arquivo,
-            formato=OpcoesFormatoExtrato.CSV,
-            delimitador=";",
-            coluna_data="data",
-            coluna_valor="montante",
-        )
-
-
-class ImportadorBancoItau(ImportadorBanco):
-
-    def importar_dto(self, caminho_arquivo: str) -> ExtratoBrutoDTO:
-        return self.leitor.ler(
-            caminho_arquivo,
-            formato=OpcoesFormatoExtrato.OFX,
-            fitid_validacao=True,
         )

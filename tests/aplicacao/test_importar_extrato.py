@@ -1,11 +1,9 @@
 from financeiro.aplicacao.importar_extrato import ImportarExtrato
 from financeiro.aplicacao.registrar_lancamento import RegistrarLancamento
 from financeiro.dominio.conta import Conta
-from financeiro.infraestrutura.criador_importador import (
-    CriadorImportador,
-    OpcoesBanco,
-)
-from financeiro.infraestrutura.leitor import Leitor
+from financeiro.dominio.criador_importador import OpcoesBanco
+from financeiro.infraestrutura.criador_importador import CriadorImportadorBancos
+from financeiro.infraestrutura.leitor_arquivo import LeitorArquivo
 from financeiro.infraestrutura.repositorio_conta_memoria import RepositorioContaMemoria
 from financeiro.infraestrutura.repositorio_lancamento_memoria import (
     RepositorioLancamentoMemoria,
@@ -26,8 +24,8 @@ class TestImportarExtrato:
         self.conta = Conta()
         repo_conta.adicionar(self.conta)
 
-        leitor = Leitor()
-        criador_importador = CriadorImportador(leitor=leitor)
+        leitor = LeitorArquivo()
+        criador_importador = CriadorImportadorBancos(leitor=leitor)
 
         self.caso_de_uso = ImportarExtrato(
             criador_importador=criador_importador,

@@ -1,14 +1,14 @@
-from financeiro.dominio.importador_banco import ImportadorBanco, ImportadorBancoItau
+from financeiro.infraestrutura.importadores import ImportadorBancoItau
 from financeiro.dominio.formato_extrato import ExtratoBrutoDTO
-from financeiro.infraestrutura.leitor import Leitor
+from financeiro.infraestrutura.leitor_arquivo import LeitorArquivo
 from financeiro.dominio.extrato import Extrato
 
 
 class TestImportadorBanco:
 
     def setup_method(self):
-        self.leitor = Leitor()
-        self.importador_itau = ImportadorBancoItau(leitor=self.leitor)
+        self.leitor_arquivo = LeitorArquivo()
+        self.importador_itau = ImportadorBancoItau(leitor=self.leitor_arquivo)
 
     def test_importador_itau_importa_dto(self):
         dto = self.importador_itau.importar_dto(caminho_arquivo="arquivo")

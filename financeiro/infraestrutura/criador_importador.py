@@ -1,19 +1,16 @@
-from enum import Enum
-
-from financeiro.dominio.importador_banco import (
-    ImportadorBanco,
+from financeiro.dominio.criador_importador import (
+    CriadorImportador,
+    OpcoesBanco,
+)
+from financeiro.dominio.importador_banco import ImportadorBanco
+from financeiro.dominio.leitor import Leitor
+from financeiro.infraestrutura.importadores import (
     ImportadorBancoInter,
     ImportadorBancoItau,
 )
-from financeiro.infraestrutura.leitor import Leitor
 
 
-class OpcoesBanco(Enum):
-    INTER = "inter"
-    ITAU = "itau"
-
-
-class CriadorImportador:
+class CriadorImportadorBancos(CriadorImportador):
     def __init__(self, leitor: Leitor) -> None:
         self._leitor = leitor
 

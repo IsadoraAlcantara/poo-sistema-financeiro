@@ -1,21 +1,13 @@
-from enum import Enum
-
 from financeiro.dominio.formato_extrato import ExtratoBrutoDTO
-from financeiro.dominio.formato_extrato import (
+from financeiro.dominio.leitor import Leitor, OpcoesFormatoExtrato
+from financeiro.infraestrutura.formatos_extrato import (
     FormatoCSV,
     FormatoJSON,
     FormatoOFX,
 )
 
 
-class OpcoesFormatoExtrato(Enum):
-    OFX = "ofx"
-    CSV = "csv"
-    JSON = "json"
-
-
-
-class Leitor:
+class LeitorArquivo(Leitor):
     def ler(
         self, caminho_arquivo: str, formato: OpcoesFormatoExtrato, **dados
     ) -> ExtratoBrutoDTO:
