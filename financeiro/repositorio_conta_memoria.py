@@ -1,16 +1,23 @@
-from financeiro.repositorio_conta import RepositorioConta
+from financeiro.repositorio_conta import RepositorioConta, ContaNaoEncontradaError
 from financeiro.conta import Conta
 
 
 class RepositorioContaMemoria(RepositorioConta):
     def __init__(self) -> None:
         self._contas: list[Conta] = []
+        self._proximo_id = 1
 
     def adicionar(self, conta: Conta) -> None:
+        if conta.id is None:
+            conta.atribuir_id(self._proximo_id)
+            self._proximo_id += 1
         self._contas.append(conta)
 
     def obter(self, id_conta: int) -> Conta | None:
-        return next((c for c in self._contas if c.id == id_conta), None)
+        for conta in self._contas:
+            if conta.id == id_conta:
+                return conta
+        raise ContaNaoEncontradaError(f"Conta {id_conta} nao encontrada")
 
     def listar(self) -> list[Conta]:
         return list(self._contas)
@@ -20,4 +27,4 @@ class RepositorioContaMemoria(RepositorioConta):
             if item.id == conta.id:
                 self._contas[i] = conta
                 return
-        raise ValueError("Conta não encontrada para atualização.")
+        raise ContaNaoEncontradaError(f"Conta {conta.id} nao encontrada")

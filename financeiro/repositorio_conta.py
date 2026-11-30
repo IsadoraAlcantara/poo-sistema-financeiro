@@ -1,6 +1,9 @@
 from abc import ABC, abstractmethod
 from financeiro.conta import Conta
 
+class ContaNaoEncontradaError(Exception):
+    pass
+
 
 class RepositorioConta(ABC):
     @abstractmethod
@@ -8,7 +11,7 @@ class RepositorioConta(ABC):
         pass
 
     @abstractmethod
-    def obter(self, id_conta: int) -> Conta | None:
+    def obter(self, id_conta: int) -> Conta:
         pass
 
     @abstractmethod

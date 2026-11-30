@@ -8,6 +8,7 @@ from financeiro.repositorio_conta_memoria import RepositorioContaMemoria
 from financeiro.repositorio_lancamento_memoria import RepositorioLancamentoMemoria
 from financeiro.servico_conta import ServicoConta
 from financeiro.servico_lancamento import ServicoLancamento
+from financeiro.repositorio_conta import ContaNaoEncontradaError
 
 
 class TestServicoConta:
@@ -39,7 +40,7 @@ class TestServicoConta:
         assert conta_obtida.id == 1
 
     def test_obter_conta_inexistente_lanca_erro(self) -> None:
-        with pytest.raises(ValueError, match="Conta 999 não encontrada."):
+        with pytest.raises(ContaNaoEncontradaError):
             self.servico_conta.obter_conta(999)
 
     def test_fechar_periodo_consolida_saldo_e_marca_lancamentos_como_fechados(self) -> None:
@@ -77,5 +78,5 @@ class TestServicoConta:
         assert self.conta.saldo == 700
 
     def test_fechar_periodo_conta_inexistente_lanca_erro(self) -> None:
-        with pytest.raises(ValueError, match="Conta 999 não encontrada."):
+        with pytest.raises(ContaNaoEncontradaError):
             self.servico_conta.fechar_periodo(id_conta=999, periodo="2026-08")
